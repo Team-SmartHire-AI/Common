@@ -13,7 +13,7 @@ SmartHire consists of seven independent backend microservices and a separate fro
 - Provide a standardized, lightweight starting point for SmartHire microservices.
 - Enforce clear separation of concerns across HTTP, business logic, and data-access layers.
 - Keep business logic decoupled from specific databases or ORMs.
-- Ship pre-configured TypeScript strict mode, ESLint, Prettier, Vitest, Supertest, Pino, Helmet, CORS, and GitHub Actions CI.
+- Ship pre-configured TypeScript strict mode, ESLint, Prettier, Vitest, Playwright, Pino, Helmet, CORS, and GitHub Actions CI.
 
 ---
 
@@ -31,7 +31,7 @@ SmartHire consists of seven independent backend microservices and a separate fro
 | Security             | Helmet + CORS                       |
 | Dev Runner           | tsx                                 |
 | Linting & Formatting | ESLint (flat config) + Prettier     |
-| Testing              | Vitest + Supertest                  |
+| Testing              | Vitest + Playwright                 |
 
 ---
 
@@ -103,6 +103,7 @@ node-repository-pattern-template/
 ├── .prettierignore
 ├── .editorconfig
 ├── eslint.config.js
+├── playwright.config.ts
 ├── vitest.config.ts
 ├── tsconfig.json
 ├── tsconfig.build.json
@@ -209,19 +210,21 @@ npm start
 
 ## Available npm Scripts
 
-| Script                  | Description                                                |
-| ----------------------- | ---------------------------------------------------------- |
-| `npm run dev`           | Start development server with hot-reload via `tsx watch`   |
-| `npm run build`         | Compile `src/` to `dist/` using `tsconfig.build.json`      |
-| `npm start`             | Run the compiled production server (`node dist/server.js`) |
-| `npm run typecheck`     | Run TypeScript type checking across `src/` and `tests/`    |
-| `npm run lint`          | Run ESLint across the repository                           |
-| `npm run lint:fix`      | Run ESLint and auto-fix issues                             |
-| `npm run format`        | Format files with Prettier                                 |
-| `npm run format:check`  | Verify formatting with Prettier                            |
-| `npm test`              | Run all Vitest unit and integration tests once             |
-| `npm run test:watch`    | Run Vitest in interactive watch mode                       |
-| `npm run test:coverage` | Run tests and generate coverage reports (`coverage/`)      |
+| Script                     | Description                                                    |
+| -------------------------- | -------------------------------------------------------------- |
+| `npm run dev`              | Start development server with hot-reload via `tsx watch`       |
+| `npm run build`            | Compile `src/` to `dist/` using `tsconfig.build.json`          |
+| `npm start`                | Run the compiled production server (`node dist/server.js`)     |
+| `npm run typecheck`        | Run TypeScript type checking across `src/` and `tests/`        |
+| `npm run lint`             | Run ESLint across the repository                               |
+| `npm run lint:fix`         | Run ESLint and auto-fix issues                                 |
+| `npm run format`           | Format files with Prettier                                     |
+| `npm run format:check`     | Verify formatting with Prettier                                |
+| `npm test`                 | Run all unit tests (Vitest) and integration tests (Playwright) |
+| `npm run test:unit`        | Run Vitest unit tests once                                     |
+| `npm run test:integration` | Run Playwright HTTP integration tests                          |
+| `npm run test:watch`       | Run Vitest unit tests in interactive watch mode                |
+| `npm run test:coverage`    | Run Vitest unit tests with coverage reports (`coverage/`)      |
 
 ---
 
@@ -321,18 +324,22 @@ Returns a single example by UUID.
 
 ## Testing
 
-Tests run with Vitest and Supertest without needing an external database or running HTTP server:
+Tests run with Vitest (unit tests) and Playwright `APIRequestContext` (HTTP integration tests) without needing an external database, browser binaries, or a manually started HTTP server:
 
 ```bash
-# Run all tests
+# Run all unit and integration tests
 npm test
 
-# Run tests with coverage
+# Run only unit tests or only integration tests
+npm run test:unit
+npm run test:integration
+
+# Run unit tests with coverage
 npm run test:coverage
 ```
 
-- **Unit tests** (`tests/unit/`) verify `HealthService` and `ExampleService` using mock repository implementations.
-- **Integration tests** (`tests/integration/`) exercise the Express app created by `createApp()` via Supertest, testing `/health`, `/api/v1/examples`, validation errors, 404 responses, malformed JSON, and safe 500 error responses.
+- **Unit tests** (`tests/unit/`) use Vitest to verify `HealthService` and `ExampleService` with mock repository implementations.
+- **Integration tests** (`tests/integration/`) use Playwright (`@playwright/test`) against an ephemeral in-process Express server created by `createApp()`, testing `/health`, `/favicon.ico`, `/api/v1/examples`, validation errors, 404 responses, malformed JSON, and safe 500 error responses.
 
 ---
 

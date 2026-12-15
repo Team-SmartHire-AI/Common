@@ -9,8 +9,10 @@ dist/
 .env.*
 !.env.example
 
-# Test coverage
+# Test coverage and Playwright artifacts
 coverage/
+playwright-report/
+test-results/
 
 # Logs
 logs/
