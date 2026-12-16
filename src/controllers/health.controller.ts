@@ -1,4 +1,10 @@
 import type { Request, Response } from 'express';
+import {
+  CACHE_CONTROL_VALUES,
+  HTTP_HEADERS,
+  HTTP_STATUS,
+  RESPONSE_MESSAGES,
+} from '../constants/index.js';
 import type { HealthService } from '../services/health.service.js';
 import { sendSuccess } from '../utils/api-response.js';
 
@@ -8,10 +14,10 @@ export class HealthController {
   public readonly getHealth = (_req: Request, res: Response): void => {
     const healthStatus = this.healthService.getHealthStatus();
 
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
+    res.setHeader(HTTP_HEADERS.CACHE_CONTROL, CACHE_CONTROL_VALUES.NO_STORE);
+    res.setHeader(HTTP_HEADERS.PRAGMA, CACHE_CONTROL_VALUES.NO_CACHE);
+    res.setHeader(HTTP_HEADERS.EXPIRES, CACHE_CONTROL_VALUES.EXPIRES_ZERO);
 
-    sendSuccess(res, 200, 'Service is healthy', healthStatus);
+    sendSuccess(res, HTTP_STATUS.OK, RESPONSE_MESSAGES.HEALTH_OK, healthStatus);
   };
 }

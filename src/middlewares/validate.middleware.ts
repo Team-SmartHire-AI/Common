@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { z } from 'zod';
+import { ERROR_CODES, RESPONSE_MESSAGES } from '../constants/index.js';
 import { AppError } from '../errors/app.error.js';
 
 export interface ValidationSchemas {
@@ -57,7 +58,13 @@ export function validate(schemas: ValidationSchemas) {
     }
 
     if (errors.length > 0) {
-      next(AppError.badRequest('Validation failed', 'VALIDATION_ERROR', errors));
+      next(
+        AppError.badRequest(
+          RESPONSE_MESSAGES.VALIDATION_FAILED,
+          ERROR_CODES.VALIDATION_ERROR,
+          errors,
+        ),
+      );
       return;
     }
 

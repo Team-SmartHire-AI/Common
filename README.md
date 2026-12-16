@@ -52,6 +52,12 @@ node-repository-pattern-template/
 │   ├── config/
 │   │   ├── env.ts                              # dotenv loading + Zod validation
 │   │   └── logger.ts                           # Pino structured logger with redaction
+│   ├── constants/
+│   │   ├── error-codes.constants.ts            # Machine-readable error codes
+│   │   ├── http.constants.ts                   # HTTP status codes, headers, limits
+│   │   ├── messages.constants.ts               # Reusable response, validation, log messages
+│   │   ├── routes.constants.ts                 # Centralized route path constants
+│   │   └── index.ts                            # Constants barrel exports
 │   ├── controllers/
 │   │   ├── health.controller.ts                # Health endpoint HTTP handler
 │   │   └── example.controller.ts               # Example resource HTTP handlers

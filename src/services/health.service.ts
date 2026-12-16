@@ -1,6 +1,8 @@
+import { HEALTH_STATUS_VALUES } from '../constants/index.js';
+
 export interface HealthStatus {
   service: string;
-  status: 'UP';
+  status: typeof HEALTH_STATUS_VALUES.UP;
   timestamp: string;
   uptime: number;
 }
@@ -11,7 +13,7 @@ export class HealthService {
   public getHealthStatus(): HealthStatus {
     return {
       service: this.serviceName,
-      status: 'UP',
+      status: HEALTH_STATUS_VALUES.UP,
       timestamp: new Date().toISOString(),
       uptime: Math.floor(process.uptime()),
     };

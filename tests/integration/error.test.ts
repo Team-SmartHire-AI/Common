@@ -8,8 +8,17 @@ import {
 } from '@playwright/test';
 import type { Express } from 'express';
 import { createApp } from '../../src/app.js';
+import {
+  API_ROUTES,
+  ERROR_CODES,
+  HTTP_STATUS,
+  RESPONSE_MESSAGES,
+} from '../../src/constants/index.js';
 import { createContainer } from '../../src/container.js';
 import type { IExampleRepository } from '../../src/repositories/interfaces/example.repository.interface.js';
+
+const EXAMPLES_BASE_PATH = `${API_ROUTES.API_V1_PREFIX}${API_ROUTES.EXAMPLES}`;
+const UNKNOWN_ROUTE_PATH = `${API_ROUTES.API_V1_PREFIX}/unknown-route`;
 
 async function withTestServer(
   app: Express,
@@ -45,16 +54,16 @@ test.describe('Centralized Error Handling', () => {
     const app = createApp();
 
     await withTestServer(app, async (apiContext) => {
-      const response = await apiContext.get('/api/v1/unknown-route');
+      const response = await apiContext.get(UNKNOWN_ROUTE_PATH);
       const body = await response.json();
 
-      expect(response.status()).toBe(404);
+      expect(response.status()).toBe(HTTP_STATUS.NOT_FOUND);
       expect(response.headers()['content-type']).toMatch(/application\/json/);
       expect(body).toEqual({
         success: false,
-        message: 'Route GET /api/v1/unknown-route not found',
+        message: RESPONSE_MESSAGES.routeNotFound('GET', UNKNOWN_ROUTE_PATH),
         error: {
-          code: 'NOT_FOUND',
+          code: ERROR_CODES.NOT_FOUND,
         },
       });
     });
@@ -64,18 +73,18 @@ test.describe('Centralized Error Handling', () => {
     const app = createApp();
 
     await withTestServer(app, async (apiContext) => {
-      const response = await apiContext.post('/api/v1/examples', {
+      const response = await apiContext.post(EXAMPLES_BASE_PATH, {
         headers: { 'Content-Type': 'application/json' },
         data: '{"invalidJson": ',
       });
       const body = await response.json();
 
-      expect(response.status()).toBe(400);
+      expect(response.status()).toBe(HTTP_STATUS.BAD_REQUEST);
       expect(body).toEqual({
         success: false,
-        message: 'Malformed JSON in request body',
+        message: RESPONSE_MESSAGES.INVALID_JSON,
         error: {
-          code: 'INVALID_JSON',
+          code: ERROR_CODES.INVALID_JSON,
         },
       });
     });
@@ -93,19 +102,19 @@ test.describe('Centralized Error Handling', () => {
     const app = createApp(container);
 
     await withTestServer(app, async (apiContext) => {
-      const response = await apiContext.get('/api/v1/examples');
+      const response = await apiContext.get(EXAMPLES_BASE_PATH);
       const body = (await response.json()) as {
         success: boolean;
         message: string;
         error: Record<string, unknown>;
       };
 
-      expect(response.status()).toBe(500);
+      expect(response.status()).toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR);
       expect(body).toEqual({
         success: false,
-        message: 'Internal server error',
+        message: RESPONSE_MESSAGES.INTERNAL_SERVER_ERROR,
         error: {
-          code: 'INTERNAL_SERVER_ERROR',
+          code: ERROR_CODES.INTERNAL_SERVER_ERROR,
         },
       });
       expect(JSON.stringify(body)).not.toContain('Sensitive internal database failure');

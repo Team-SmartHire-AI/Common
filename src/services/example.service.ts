@@ -1,3 +1,4 @@
+import { ERROR_CODES, RESPONSE_MESSAGES } from '../constants/index.js';
 import { AppError } from '../errors/app.error.js';
 import type { Example } from '../models/example.model.js';
 import type { IExampleRepository } from '../repositories/interfaces/example.repository.interface.js';
@@ -13,7 +14,7 @@ export class ExampleService {
     const example = await this.exampleRepository.findById(id);
 
     if (!example) {
-      throw AppError.notFound(`Example with ID '${id}' was not found`, 'NOT_FOUND');
+      throw AppError.notFound(RESPONSE_MESSAGES.exampleNotFound(id), ERROR_CODES.NOT_FOUND);
     }
 
     return example;

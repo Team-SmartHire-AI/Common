@@ -1,15 +1,18 @@
 import { randomUUID } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { logger } from '../config/logger.js';
+import { APP_LIMITS, HTTP_HEADERS, HTTP_STATUS, LOG_MESSAGES } from '../constants/index.js';
 
 export function requestLoggerMiddleware(req: Request, res: Response, next: NextFunction): void {
-  const incomingRequestId = req.header('x-request-id');
+  const incomingRequestId = req.header(HTTP_HEADERS.REQUEST_ID);
   const requestId =
-    incomingRequestId && incomingRequestId.trim().length > 0 && incomingRequestId.length <= 128
+    incomingRequestId &&
+    incomingRequestId.trim().length > 0 &&
+    incomingRequestId.length <= APP_LIMITS.MAX_REQUEST_ID_LENGTH
       ? incomingRequestId.trim()
       : randomUUID();
 
-  res.setHeader('X-Request-Id', requestId);
+  res.setHeader(HTTP_HEADERS.REQUEST_ID, requestId);
   res.locals['requestId'] = requestId;
 
   const startTime = process.hrtime.bigint();
@@ -26,12 +29,12 @@ export function requestLoggerMiddleware(req: Request, res: Response, next: NextF
       durationMs: roundedDurationMs,
     };
 
-    if (res.statusCode >= 500) {
-      logger.error(logPayload, 'HTTP request failed');
-    } else if (res.statusCode >= 400) {
-      logger.warn(logPayload, 'HTTP request completed with client error');
+    if (res.statusCode >= HTTP_STATUS.INTERNAL_SERVER_ERROR) {
+      logger.error(logPayload, LOG_MESSAGES.REQUEST_FAILED);
+    } else if (res.statusCode >= HTTP_STATUS.BAD_REQUEST) {
+      logger.warn(logPayload, LOG_MESSAGES.REQUEST_CLIENT_ERROR);
     } else {
-      logger.info(logPayload, 'HTTP request completed');
+      logger.info(logPayload, LOG_MESSAGES.REQUEST_COMPLETED);
     }
   });
 

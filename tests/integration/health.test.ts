@@ -8,6 +8,12 @@ import {
 } from '@playwright/test';
 import { createApp } from '../../src/app.js';
 import { env } from '../../src/config/env.js';
+import {
+  API_ROUTES,
+  HEALTH_STATUS_VALUES,
+  HTTP_STATUS,
+  RESPONSE_MESSAGES,
+} from '../../src/constants/index.js';
 
 test.describe('GET /health', () => {
   let server: Server;
@@ -32,23 +38,23 @@ test.describe('GET /health', () => {
   });
 
   test('returns 200 OK with valid liveness payload and no sensitive config', async () => {
-    const response = await apiContext.get('/health');
+    const response = await apiContext.get(API_ROUTES.HEALTH);
     const body = (await response.json()) as {
       success: boolean;
       message: string;
       data: Record<string, unknown>;
     };
 
-    expect(response.status()).toBe(200);
+    expect(response.status()).toBe(HTTP_STATUS.OK);
     expect(response.headers()['content-type']).toMatch(/application\/json/);
     expect(response.headers()['cache-control']).toContain('no-store');
 
     expect(body).toMatchObject({
       success: true,
-      message: 'Service is healthy',
+      message: RESPONSE_MESSAGES.HEALTH_OK,
       data: {
         service: env.serviceName,
-        status: 'UP',
+        status: HEALTH_STATUS_VALUES.UP,
       },
     });
 
@@ -65,9 +71,9 @@ test.describe('GET /health', () => {
   });
 
   test('returns 204 No Content for browser /favicon.ico requests without logging a 404', async () => {
-    const response = await apiContext.get('/favicon.ico');
+    const response = await apiContext.get(API_ROUTES.FAVICON);
 
-    expect(response.status()).toBe(204);
+    expect(response.status()).toBe(HTTP_STATUS.NO_CONTENT);
     expect(await response.text()).toBe('');
   });
 });

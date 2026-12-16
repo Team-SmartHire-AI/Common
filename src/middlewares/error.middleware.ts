@@ -1,6 +1,13 @@
 import type { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { logger } from '../config/logger.js';
+import {
+  ERROR_CODES,
+  HTTP_HEADERS,
+  HTTP_STATUS,
+  LOG_MESSAGES,
+  RESPONSE_MESSAGES,
+} from '../constants/index.js';
 import { AppError } from '../errors/app.error.js';
 import { sendError } from '../utils/api-response.js';
 
@@ -14,7 +21,7 @@ function isMalformedJsonError(err: unknown): err is BodyParserSyntaxError {
     return false;
   }
   const syntaxErr = err as BodyParserSyntaxError;
-  return syntaxErr.type === 'entity.parse.failed' || syntaxErr.status === 400;
+  return syntaxErr.type === 'entity.parse.failed' || syntaxErr.status === HTTP_STATUS.BAD_REQUEST;
 }
 
 export function errorMiddleware(
@@ -26,7 +33,7 @@ export function errorMiddleware(
   const requestId =
     typeof res.locals['requestId'] === 'string'
       ? res.locals['requestId']
-      : res.getHeader('X-Request-Id');
+      : res.getHeader(HTTP_HEADERS.REQUEST_ID);
 
   if (err instanceof AppError) {
     const logContext = {
@@ -37,7 +44,7 @@ export function errorMiddleware(
       code: err.code,
     };
 
-    if (err.statusCode >= 500) {
+    if (err.statusCode >= HTTP_STATUS.INTERNAL_SERVER_ERROR) {
       logger.error({ ...logContext, err }, err.message);
     } else {
       logger.warn(logContext, err.message);
@@ -53,12 +60,17 @@ export function errorMiddleware(
         requestId,
         method: req.method,
         path: req.originalUrl,
-        statusCode: 400,
-        code: 'INVALID_JSON',
+        statusCode: HTTP_STATUS.BAD_REQUEST,
+        code: ERROR_CODES.INVALID_JSON,
       },
-      'Malformed JSON request body',
+      LOG_MESSAGES.MALFORMED_JSON,
     );
-    sendError(res, 400, 'Malformed JSON in request body', 'INVALID_JSON');
+    sendError(
+      res,
+      HTTP_STATUS.BAD_REQUEST,
+      RESPONSE_MESSAGES.INVALID_JSON,
+      ERROR_CODES.INVALID_JSON,
+    );
     return;
   }
 
@@ -72,12 +84,18 @@ export function errorMiddleware(
         requestId,
         method: req.method,
         path: req.originalUrl,
-        statusCode: 400,
-        code: 'VALIDATION_ERROR',
+        statusCode: HTTP_STATUS.BAD_REQUEST,
+        code: ERROR_CODES.VALIDATION_ERROR,
       },
-      'Validation failed',
+      LOG_MESSAGES.VALIDATION_FAILED,
     );
-    sendError(res, 400, 'Validation failed', 'VALIDATION_ERROR', details);
+    sendError(
+      res,
+      HTTP_STATUS.BAD_REQUEST,
+      RESPONSE_MESSAGES.VALIDATION_FAILED,
+      ERROR_CODES.VALIDATION_ERROR,
+      details,
+    );
     return;
   }
 
@@ -87,10 +105,15 @@ export function errorMiddleware(
       requestId,
       method: req.method,
       path: req.originalUrl,
-      statusCode: 500,
+      statusCode: HTTP_STATUS.INTERNAL_SERVER_ERROR,
     },
-    'Unexpected internal server error',
+    LOG_MESSAGES.UNEXPECTED_ERROR,
   );
 
-  sendError(res, 500, 'Internal server error', 'INTERNAL_SERVER_ERROR');
+  sendError(
+    res,
+    HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    RESPONSE_MESSAGES.INTERNAL_SERVER_ERROR,
+    ERROR_CODES.INTERNAL_SERVER_ERROR,
+  );
 }

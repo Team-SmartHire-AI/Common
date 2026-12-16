@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { ERROR_CODES, HTTP_STATUS } from '../../src/constants/index.js';
 import { AppError } from '../../src/errors/app.error.js';
 import type { Example } from '../../src/models/example.model.js';
 import type { IExampleRepository } from '../../src/repositories/interfaces/example.repository.interface.js';
@@ -62,8 +63,8 @@ describe('ExampleService', () => {
     const missingId = '99999999-9999-4999-8999-999999999999';
 
     await expect(service.getExampleById(missingId)).rejects.toMatchObject({
-      statusCode: 404,
-      code: 'NOT_FOUND',
+      statusCode: HTTP_STATUS.NOT_FOUND,
+      code: ERROR_CODES.NOT_FOUND,
     });
 
     await expect(service.getExampleById(missingId)).rejects.toBeInstanceOf(AppError);
