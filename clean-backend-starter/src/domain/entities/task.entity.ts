@@ -1,6 +1,7 @@
 import { ValidationError } from "../../shared/errors/app.error";
+import { TASK_RULES, TASK_STATUS, TASK_VALIDATION_MESSAGES } from "../constants/task.constants";
 
-export type TaskStatus = "PENDING" | "COMPLETED";
+export type TaskStatus = typeof TASK_STATUS[keyof typeof TASK_STATUS];
 
 export class Task {
   private constructor(
@@ -12,17 +13,15 @@ export class Task {
   ) {}
 
   static create(id: string, title: string, description: string): Task {
-    if (title.trim().length < 3) {
-      throw new ValidationError(
-        "Task title must have at least 3 characters"
-      );
+    if (title.trim().length < TASK_RULES.MIN_TITLE_LENGTH) {
+      throw new ValidationError(TASK_VALIDATION_MESSAGES.TITLE_TOO_SHORT);
     }
 
     return new Task(
       id,
       title.trim(),
       description.trim(),
-      "PENDING",
+      TASK_STATUS.PENDING,
       new Date()
     );
   }

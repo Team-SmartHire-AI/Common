@@ -1,5 +1,6 @@
 import { Task } from "../../domain/entities/task.entity";
 import { ITaskRepository } from "../../domain/repositories/task.repository";
+import { TASK_MESSAGES } from "../../shared/constants";
 import { NotFoundError } from "../../shared/errors/app.error";
 import { IUseCase } from "../interfaces/use-case.interface";
 import { IMapper } from "../interfaces/mapper.interface";
@@ -20,7 +21,7 @@ export class GetTaskUseCase
     );
 
     if (!task) {
-      throw new NotFoundError("Task not found");
+      throw new NotFoundError(TASK_MESSAGES.NOT_FOUND);
     }
 
     return this.mapper.map(task);

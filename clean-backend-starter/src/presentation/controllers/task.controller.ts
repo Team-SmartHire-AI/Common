@@ -7,10 +7,12 @@ import { IMapper } from "../../application/interfaces/mapper.interface";
 
 import { CreateTaskInput, GetTaskInput, TaskOutput } from "../../application/dtos/task.dto";
 
+import { TASK_RULES } from "../../domain/constants/task.constants";
+import { HTTP_STATUS, TASK_MESSAGES } from "../../shared/constants";
 import { ApiResponse } from "../../shared/responses/api-response";
 
 const createTaskSchema = z.object({
-  title: z.string().trim().min(3),
+  title: z.string().trim().min(TASK_RULES.MIN_TITLE_LENGTH),
   description: z.string().default("")
 }).strict();
 
@@ -40,11 +42,8 @@ export class TaskController {
         input
       );
 
-      res.status(201).json(
-        ApiResponse.success(
-          "Task created successfully",
-          result
-        )
+      res.status(HTTP_STATUS.CREATED).json(
+        ApiResponse.success(TASK_MESSAGES.CREATED, result)
       );
     } catch (error) {
       next(error);
@@ -63,8 +62,8 @@ export class TaskController {
         input
       );
 
-      res.status(200).json(
-        ApiResponse.success("Task found", result)
+      res.status(HTTP_STATUS.OK).json(
+        ApiResponse.success(TASK_MESSAGES.FOUND, result)
       );
     } catch (error) {
       next(error);

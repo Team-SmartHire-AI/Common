@@ -6,6 +6,7 @@ import { requestLogger } from "./presentation/middlewares/request-logger";
 import { errorHandler } from "./presentation/middlewares/error.middleware";
 
 import { ITaskRepository } from "./domain/repositories/task.repository";
+import { COMMON_MESSAGES, ERROR_CODE, HTTP_STATUS } from "./shared/constants";
 import { ApiResponse } from "./shared/responses/api-response";
 import { env } from "./infrastructure/config/env";
 
@@ -15,12 +16,12 @@ export function createApp(
   const app = express();
 
   app.get("/debug", (req, res) => {
-  console.log("Debug endpoint reached");
+    console.log("Debug endpoint reached");
 
-  res.status(200).json({
-    message: "Express is working"
+    res.status(HTTP_STATUS.OK).json({
+      message: COMMON_MESSAGES.EXPRESS_WORKING
+    });
   });
-});
 
   const { taskController } = createContainer(
     repository
@@ -35,8 +36,8 @@ export function createApp(
   }));
 
   app.get("/health", (req, res) => {
-    res.status(200).json(
-      ApiResponse.success("Service is healthy", {
+    res.status(HTTP_STATUS.OK).json(
+      ApiResponse.success(COMMON_MESSAGES.SERVICE_HEALTHY, {
         status: "UP",
         service: env.SERVICE_NAME,
         uptime: process.uptime()
@@ -50,10 +51,10 @@ export function createApp(
   );
 
   app.use((req, res) => {
-    res.status(404).json(
+    res.status(HTTP_STATUS.NOT_FOUND).json(
       ApiResponse.error(
-        "Route not found",
-        "ROUTE_NOT_FOUND"
+        COMMON_MESSAGES.ROUTE_NOT_FOUND,
+        ERROR_CODE.ROUTE_NOT_FOUND
       )
     );
   });

@@ -1,6 +1,7 @@
 import pinoHttp from "pino-http";
 import { randomUUID } from "node:crypto";
 import { logger } from "../../infrastructure/logging/logger";
+import { COMMON_MESSAGES, HTTP_STATUS } from "../../shared/constants";
 
 export const requestLogger = pinoHttp({
   logger,
@@ -24,14 +25,14 @@ export const requestLogger = pinoHttp({
     }),
 
     err: () => ({
-      message: "Request failed"
+      message: COMMON_MESSAGES.REQUEST_FAILED
     })
   },
 
   customSuccessObject: (req, res, log) => ({
     ...log,
     requestId: req.id,
-    outcome: res.statusCode < 400
+    outcome: res.statusCode < HTTP_STATUS.BAD_REQUEST
       ? "SUCCESS"
       : "FAILURE"
   }),
@@ -43,8 +44,8 @@ export const requestLogger = pinoHttp({
   }),
 
   customLogLevel: (req, res, err) => {
-    if (err || res.statusCode >= 500) return "error";
-    if (res.statusCode >= 400) return "warn";
+    if (err || res.statusCode >= HTTP_STATUS.INTERNAL_SERVER_ERROR) return "error";
+    if (res.statusCode >= HTTP_STATUS.BAD_REQUEST) return "warn";
     return "info";
   }
 });

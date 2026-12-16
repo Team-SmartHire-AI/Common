@@ -1,14 +1,15 @@
 import { ErrorRequestHandler } from "express";
 import { ZodError } from "zod";
+import { COMMON_MESSAGES, ERROR_CODE, HTTP_STATUS } from "../../shared/constants";
 import { AppError } from "../../shared/errors/app.error";
 import { ApiResponse } from "../../shared/responses/api-response";
 
-const statusCodes: Record<string, number> = {
-  NOT_FOUND: 404,
-  VALIDATION_ERROR: 400,
-  CONFLICT: 409,
-  UNAUTHORIZED: 401,
-  FORBIDDEN: 403
+const statusCodes: Partial<Record<string, number>> = {
+  [ERROR_CODE.NOT_FOUND]: HTTP_STATUS.NOT_FOUND,
+  [ERROR_CODE.VALIDATION_ERROR]: HTTP_STATUS.BAD_REQUEST,
+  [ERROR_CODE.CONFLICT]: HTTP_STATUS.CONFLICT,
+  [ERROR_CODE.UNAUTHORIZED]: HTTP_STATUS.UNAUTHORIZED,
+  [ERROR_CODE.FORBIDDEN]: HTTP_STATUS.FORBIDDEN
 };
 
 export const errorHandler: ErrorRequestHandler = (error,req,res,next) => {
@@ -18,10 +19,10 @@ export const errorHandler: ErrorRequestHandler = (error,req,res,next) => {
   }
 
   if (error instanceof ZodError) {
-    res.status(400).json(
+    res.status(HTTP_STATUS.BAD_REQUEST).json(
       ApiResponse.error(
-        "Invalid request data",
-        "VALIDATION_ERROR"
+        COMMON_MESSAGES.INVALID_REQUEST_DATA,
+        ERROR_CODE.VALIDATION_ERROR
       )
     );
     return;
@@ -41,10 +42,10 @@ export const errorHandler: ErrorRequestHandler = (error,req,res,next) => {
     }
   }
 
-  res.status(500).json(
+  res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json(
     ApiResponse.error(
-      "Internal server error",
-      "INTERNAL_ERROR"
+      COMMON_MESSAGES.INTERNAL_SERVER_ERROR,
+      ERROR_CODE.INTERNAL_ERROR
     )
   );
 };
