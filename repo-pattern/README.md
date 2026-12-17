@@ -47,77 +47,80 @@ SmartHire consists of seven independent backend microservices and a separate fro
 ## Folder Structure
 
 ```text
-node-repository-pattern-template/
-├── src/
-│   ├── config/
-│   │   ├── env.ts                              # dotenv loading + Zod validation
-│   │   └── logger.ts                           # Pino structured logger with redaction
-│   ├── constants/
-│   │   ├── error-codes.constants.ts            # Machine-readable error codes
-│   │   ├── http.constants.ts                   # HTTP status codes, headers, limits
-│   │   ├── messages.constants.ts               # Reusable response, validation, log messages
-│   │   ├── routes.constants.ts                 # Centralized route path constants
-│   │   └── index.ts                            # Constants barrel exports
-│   ├── controllers/
-│   │   ├── health.controller.ts                # Health endpoint HTTP handler
-│   │   └── example.controller.ts               # Example resource HTTP handlers
-│   ├── services/
-│   │   ├── health.service.ts                   # Health liveness status logic
-│   │   └── example.service.ts                  # Business logic depending on IExampleRepository
-│   ├── repositories/
-│   │   ├── interfaces/
-│   │   │   └── example.repository.interface.ts # Repository contract
-│   │   └── implementations/
-│   │       └── in-memory-example.repository.ts # In-memory demonstration implementation
-│   ├── models/
-│   │   └── example.model.ts                    # Plain TypeScript domain model
-│   ├── routes/
-│   │   ├── health.routes.ts                    # /health route definitions
-│   │   ├── example.routes.ts                   # /api/v1/examples route definitions
-│   │   └── index.ts                            # Versioned API router (/api/v1)
-│   ├── middlewares/
-│   │   ├── error.middleware.ts                 # Centralized Express error handler
-│   │   ├── not-found.middleware.ts             # 404 handler for unknown routes
-│   │   ├── request-logger.middleware.ts        # Request ID + duration structured logging
-│   │   └── validate.middleware.ts              # Zod request validation middleware
-│   ├── validators/
-│   │   └── example.validator.ts                # Zod schemas for example endpoints
-│   ├── errors/
-│   │   └── app.error.ts                        # Custom operational AppError class
-│   ├── utils/
-│   │   ├── api-response.ts                     # Standardized response builders/senders
-│   │   └── request.util.ts                     # Request path sanitization helper
-│   ├── types/
-│   │   └── api-response.type.ts                # Generic API response TypeScript types
-│   ├── container.ts                            # Composition root (manual DI)
-│   ├── app.ts                                  # Express app factory (createApp)
-│   └── server.ts                               # HTTP server startup & graceful shutdown
-├── tests/
-│   ├── unit/
-│   │   ├── health.service.test.ts
-│   │   └── example.service.test.ts
-│   └── integration/
-│       ├── health.test.ts
-│       ├── example.test.ts
-│       └── error.test.ts
+Common/
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                              # GitHub Actions CI pipeline
-├── .env.example
+│       └── ci.yml                              # GitHub Actions CI pipeline (scoped to repo-pattern/)
 ├── .gitignore
-├── .dockerignore
-├── .prettierrc
-├── .prettierignore
-├── .editorconfig
-├── eslint.config.js
-├── playwright.config.ts
-├── vitest.config.ts
-├── tsconfig.json
-├── tsconfig.build.json
-├── Dockerfile
-├── package.json
-├── package-lock.json
-└── README.md
+└── repo-pattern/
+    ├── src/
+    │   ├── config/
+    │   │   ├── env.ts                              # dotenv loading + Zod validation
+    │   │   └── logger.ts                           # Pino structured logger with redaction
+    │   ├── constants/
+    │   │   ├── error-codes.constants.ts            # Machine-readable error codes
+    │   │   ├── http.constants.ts                   # HTTP status codes, headers, limits
+    │   │   ├── messages.constants.ts               # Reusable response, validation, log messages
+    │   │   ├── routes.constants.ts                 # Centralized route path constants
+    │   │   └── index.ts                            # Constants barrel exports
+    │   ├── controllers/
+    │   │   ├── health.controller.ts                # Health endpoint HTTP handler
+    │   │   └── example.controller.ts               # Example resource HTTP handlers
+    │   ├── services/
+    │   │   ├── health.service.ts                   # Health liveness status logic
+    │   │   └── example.service.ts                  # Business logic depending on IExampleRepository
+    │   ├── repositories/
+    │   │   ├── interfaces/
+    │   │   │   └── example.repository.interface.ts # Repository contract
+    │   │   └── implementations/
+    │   │       └── in-memory-example.repository.ts # In-memory demonstration implementation
+    │   ├── models/
+    │   │   └── example.model.ts                    # Plain TypeScript domain model
+    │   ├── routes/
+    │   │   ├── health.routes.ts                    # /health route definitions
+    │   │   ├── example.routes.ts                   # /api/v1/examples route definitions
+    │   │   └── index.ts                            # Versioned API router (/api/v1)
+    │   ├── middlewares/
+    │   │   ├── error.middleware.ts                 # Centralized Express error handler
+    │   │   ├── not-found.middleware.ts             # 404 handler for unknown routes
+    │   │   ├── request-logger.middleware.ts        # Request ID + duration structured logging
+    │   │   └── validate.middleware.ts              # Zod request validation middleware
+    │   ├── validators/
+    │   │   └── example.validator.ts                # Zod schemas for example endpoints
+    │   ├── errors/
+    │   │   └── app.error.ts                        # Custom operational AppError class
+    │   ├── utils/
+    │   │   ├── api-response.ts                     # Standardized response builders/senders
+    │   │   └── request.util.ts                     # Request path sanitization helper
+    │   ├── types/
+    │   │   └── api-response.type.ts                # Generic API response TypeScript types
+    │   ├── container.ts                            # Composition root (manual DI)
+    │   ├── app.ts                                  # Express app factory (createApp)
+    │   └── server.ts                               # HTTP server startup & graceful shutdown
+    ├── tests/
+    │   ├── unit/
+    │   │   ├── health.service.test.ts
+    │   │   ├── example.service.test.ts
+    │   │   └── request.util.test.ts
+    │   └── integration/
+    │       ├── health.test.ts
+    │       ├── example.test.ts
+    │       └── error.test.ts
+    ├── .env.example
+    ├── .gitignore
+    ├── .dockerignore
+    ├── .prettierrc
+    ├── .prettierignore
+    ├── .editorconfig
+    ├── eslint.config.js
+    ├── playwright.config.ts
+    ├── vitest.config.ts
+    ├── tsconfig.json
+    ├── tsconfig.build.json
+    ├── Dockerfile
+    ├── package.json
+    ├── package-lock.json
+    └── README.md
 ```
 
 ---
@@ -184,7 +187,7 @@ Environment variables are loaded with `dotenv` and validated at startup using Zo
 
 ```powershell
 git clone <repository-url>
-cd node-repository-pattern-template
+cd Common/repo-pattern
 Copy-Item .env.example .env
 npm ci
 ```
@@ -193,7 +196,7 @@ npm ci
 
 ```bash
 git clone <repository-url>
-cd node-repository-pattern-template
+cd Common/repo-pattern
 cp .env.example .env
 npm ci
 ```
@@ -355,6 +358,7 @@ npm run test:coverage
 Build and run the multi-stage production container (uses `node:22-alpine`, non-root `node` user, production dependencies only):
 
 ```bash
+# Run from inside repo-pattern/ (or pass ./repo-pattern from the repository root)
 docker build -t smarthire-node-template .
 docker run --rm -p 3000:3000 -e SERVICE_NAME=my-service smarthire-node-template
 ```
@@ -429,15 +433,13 @@ Once you have added your domain module(s), remove the demonstration files:
 
 ### Maintainer Setup (One-Time)
 
-1. Push `node-repository-pattern-template` to GitHub.
-2. Open the repository on GitHub and navigate to **Settings → General**.
-3. Check **Template repository**.
+1. Push the repository to GitHub (keeping `repo-pattern/` as a standalone template directory or extracting it to a dedicated template repo).
+2. If hosting a dedicated template repository on GitHub, open **Settings → General** and check **Template repository**.
 
-### Creating a New Microservice from the Template
+### Creating a New Microservice from `repo-pattern`
 
-1. Click **Use this template → Create a new repository** on GitHub.
-2. Name the new repository (e.g., `smarthire-candidate-service`).
-3. Clone the new repository locally and update:
+1. Copy the `repo-pattern/` directory into your new microservice repository (or use **Use this template** if published in its own template repository).
+2. Update the copied service files:
    - `package.json` (`name`, `description`)
    - `.env.example` (`SERVICE_NAME`)
    - `README.md` (service-specific details)
