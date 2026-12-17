@@ -10,6 +10,7 @@ import {
 } from '../constants/index.js';
 import { AppError } from '../errors/app.error.js';
 import { sendError } from '../utils/api-response.js';
+import { getSanitizedRequestPath } from '../utils/request.util.js';
 
 interface BodyParserSyntaxError extends SyntaxError {
   status?: number;
@@ -28,18 +29,25 @@ export function errorMiddleware(
   err: unknown,
   req: Request,
   res: Response,
-  _next: NextFunction,
+  next: NextFunction,
 ): void {
   const requestId =
     typeof res.locals['requestId'] === 'string'
       ? res.locals['requestId']
       : res.getHeader(HTTP_HEADERS.REQUEST_ID);
 
+  if (res.headersSent) {
+    next(err);
+    return;
+  }
+
+  const sanitizedPath = getSanitizedRequestPath(req);
+
   if (err instanceof AppError) {
     const logContext = {
       requestId,
       method: req.method,
-      path: req.originalUrl,
+      path: sanitizedPath,
       statusCode: err.statusCode,
       code: err.code,
     };
@@ -59,7 +67,7 @@ export function errorMiddleware(
       {
         requestId,
         method: req.method,
-        path: req.originalUrl,
+        path: sanitizedPath,
         statusCode: HTTP_STATUS.BAD_REQUEST,
         code: ERROR_CODES.INVALID_JSON,
       },
@@ -83,7 +91,7 @@ export function errorMiddleware(
       {
         requestId,
         method: req.method,
-        path: req.originalUrl,
+        path: sanitizedPath,
         statusCode: HTTP_STATUS.BAD_REQUEST,
         code: ERROR_CODES.VALIDATION_ERROR,
       },
@@ -104,7 +112,7 @@ export function errorMiddleware(
       err,
       requestId,
       method: req.method,
-      path: req.originalUrl,
+      path: sanitizedPath,
       statusCode: HTTP_STATUS.INTERNAL_SERVER_ERROR,
     },
     LOG_MESSAGES.UNEXPECTED_ERROR,

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { logger } from '../config/logger.js';
 import { APP_LIMITS, HTTP_HEADERS, HTTP_STATUS, LOG_MESSAGES } from '../constants/index.js';
+import { getSanitizedRequestPath } from '../utils/request.util.js';
 
 export function requestLoggerMiddleware(req: Request, res: Response, next: NextFunction): void {
   const incomingRequestId = req.header(HTTP_HEADERS.REQUEST_ID);
@@ -24,7 +25,7 @@ export function requestLoggerMiddleware(req: Request, res: Response, next: NextF
     const logPayload = {
       requestId,
       method: req.method,
-      path: req.originalUrl,
+      path: getSanitizedRequestPath(req),
       statusCode: res.statusCode,
       durationMs: roundedDurationMs,
     };

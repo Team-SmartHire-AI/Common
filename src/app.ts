@@ -20,12 +20,13 @@ export function createApp(container: AppContainer = createContainer()): Express 
       origin: env.corsOrigins.includes('*') ? '*' : env.corsOrigins,
     }),
   );
+
+  app.use(requestLoggerMiddleware);
   app.use(express.json({ limit: APP_LIMITS.JSON_BODY_LIMIT }));
   app.use(express.urlencoded({ extended: true, limit: APP_LIMITS.URLENCODED_BODY_LIMIT }));
   app.get(API_ROUTES.FAVICON, (_req, res) => {
     res.status(HTTP_STATUS.NO_CONTENT).end();
   });
-  app.use(requestLoggerMiddleware);
 
   app.use(API_ROUTES.HEALTH, createHealthRouter(container.healthController));
   app.use(API_ROUTES.API_V1_PREFIX, createApiRouter(container.exampleController));

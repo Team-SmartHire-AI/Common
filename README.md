@@ -85,7 +85,8 @@ node-repository-pattern-template/
 │   ├── errors/
 │   │   └── app.error.ts                        # Custom operational AppError class
 │   ├── utils/
-│   │   └── api-response.ts                     # Standardized response builders/senders
+│   │   ├── api-response.ts                     # Standardized response builders/senders
+│   │   └── request.util.ts                     # Request path sanitization helper
 │   ├── types/
 │   │   └── api-response.type.ts                # Generic API response TypeScript types
 │   ├── container.ts                            # Composition root (manual DI)

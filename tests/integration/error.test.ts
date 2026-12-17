@@ -54,7 +54,7 @@ test.describe('Centralized Error Handling', () => {
     const app = createApp();
 
     await withTestServer(app, async (apiContext) => {
-      const response = await apiContext.get(UNKNOWN_ROUTE_PATH);
+      const response = await apiContext.get(`${UNKNOWN_ROUTE_PATH}?token=super-secret-token`);
       const body = await response.json();
 
       expect(response.status()).toBe(HTTP_STATUS.NOT_FOUND);
@@ -66,6 +66,7 @@ test.describe('Centralized Error Handling', () => {
           code: ERROR_CODES.NOT_FOUND,
         },
       });
+      expect(JSON.stringify(body)).not.toContain('super-secret-token');
     });
   });
 
