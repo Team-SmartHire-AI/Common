@@ -1,24 +1,13 @@
 import { Request, Response, NextFunction } from "express";
 
-import { z } from "zod";
-
 import { IUseCase } from "../../application/interfaces/use-case.interface";
 import { IMapper } from "../../application/interfaces/mapper.interface";
 
 import { CreateTaskInput, GetTaskInput, TaskOutput } from "../../application/dtos/task.dto";
 
-import { TASK_RULES } from "../../domain/constants/task.constants";
 import { HTTP_STATUS, TASK_MESSAGES } from "../../shared/constants";
 import { ApiResponse } from "../../shared/responses/api-response";
-
-const createTaskSchema = z.object({
-  title: z.string().trim().min(TASK_RULES.MIN_TITLE_LENGTH),
-  description: z.string().default("")
-}).strict();
-
-const getTaskSchema = z.object({
-  id: z.string().uuid()
-});
+import { createTaskSchema, getTaskSchema } from "../validators/task.schema";
 
 export class TaskController {
   constructor(

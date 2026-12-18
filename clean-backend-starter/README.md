@@ -94,6 +94,8 @@ clean-backend-starter/
 │   │   │   └── task.controller.ts              # Task HTTP handlers
 │   │   ├── routes/
 │   │   │   └── task.routes.ts                  # Task API routes
+│   │   ├── validators/
+│   │   │   └── task.schema.ts                  # Task request validation
 │   │   └── middlewares/
 │   │       ├── error.middleware.ts             # Centralized error handling
 │   │       └── request-logger.ts               # Request IDs and request logging
@@ -607,6 +609,7 @@ After implementing the target service's own business features, remove the Task-s
 - `src/infrastructure/repositories/in-memory-task.repository.ts`
 - `src/presentation/controllers/task.controller.ts`
 - `src/presentation/routes/task.routes.ts`
+- `src/presentation/validators/task.schema.ts`
 - Task-specific fake repositories and unit tests.
 
 Remove Task-related dependency wiring from `src/composition/container.ts` and route registration from `src/app.ts`. Remove any temporary debugging endpoints. Keep the common repository contracts, use-case and mapper interfaces, logging, environment configuration, shared errors, response builders, health endpoint, and unit testing setup.
