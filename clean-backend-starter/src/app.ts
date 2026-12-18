@@ -21,18 +21,6 @@ export function createApp(
 ) {
   const app = express();
 
-  /**
-   * Responds before the request logger and JSON parser run so the debug
-   * endpoint can confirm that requests reach Express.
-   */
-  app.get("/debug", (req, res) => {
-    console.log("Debug endpoint reached");
-
-    res.status(HTTP_STATUS.OK).json({
-      message: COMMON_MESSAGES.EXPRESS_WORKING
-    });
-  });
-
   const { taskController } = createContainer(
     repository
   );
