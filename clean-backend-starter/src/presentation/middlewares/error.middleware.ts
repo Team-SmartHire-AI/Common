@@ -3,14 +3,7 @@ import { ZodError } from "zod";
 import { COMMON_MESSAGES, ERROR_CODE, HTTP_STATUS } from "../../shared/constants";
 import { AppError } from "../../shared/errors/app.error";
 import { ApiResponse } from "../../shared/responses/api-response";
-
-const statusCodes: Partial<Record<string, number>> = {
-  [ERROR_CODE.NOT_FOUND]: HTTP_STATUS.NOT_FOUND,
-  [ERROR_CODE.VALIDATION_ERROR]: HTTP_STATUS.BAD_REQUEST,
-  [ERROR_CODE.CONFLICT]: HTTP_STATUS.CONFLICT,
-  [ERROR_CODE.UNAUTHORIZED]: HTTP_STATUS.UNAUTHORIZED,
-  [ERROR_CODE.FORBIDDEN]: HTTP_STATUS.FORBIDDEN
-};
+import { ERROR_STATUS_MAP } from "../mappings/error-status.mapping";
 
 /**
  * Translates validation and known application errors into API responses.
@@ -38,7 +31,7 @@ export const errorHandler: ErrorRequestHandler = (error,req,res,next) => {
   }
 
   if (error instanceof AppError) {
-    const status = statusCodes[error.code];
+    const status = ERROR_STATUS_MAP[error.code];
 
     if (status) {
       res.status(status).json(
