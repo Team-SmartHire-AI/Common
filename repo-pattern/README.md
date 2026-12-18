@@ -65,14 +65,23 @@ Common/
     │   │   └── index.ts                            # Constants barrel exports
     │   ├── controllers/
     │   │   ├── health.controller.ts                # Health endpoint HTTP handler
-    │   │   └── example.controller.ts               # Example resource HTTP handlers
+    │   │   └── example.controller.ts               # Example resource HTTP handlers (depends on IExampleService)
+    │   ├── dtos/
+    │   │   └── example.dto.ts                      # API response DTO contracts
+    │   ├── mappers/
+    │   │   └── example.mapper.ts                   # Domain model to DTO mappers
     │   ├── services/
+    │   │   ├── interfaces/
+    │   │   │   ├── health.service.interface.ts     # Health service abstraction
+    │   │   │   └── example.service.interface.ts    # Example service abstraction
     │   │   ├── health.service.ts                   # Health liveness status logic
     │   │   └── example.service.ts                  # Business logic depending on IExampleRepository
     │   ├── repositories/
     │   │   ├── interfaces/
-    │   │   │   └── example.repository.interface.ts # Repository contract
+    │   │   │   ├── base.repository.interface.ts    # Generic base repository contracts
+    │   │   │   └── example.repository.interface.ts # Example repository contract
     │   │   └── implementations/
+    │   │       ├── base-in-memory.repository.ts    # Generic in-memory CRUD base repository
     │   │       └── in-memory-example.repository.ts # In-memory demonstration implementation
     │   ├── models/
     │   │   └── example.model.ts                    # Plain TypeScript domain model
@@ -100,7 +109,10 @@ Common/
     ├── tests/
     │   ├── unit/
     │   │   ├── health.service.test.ts
+    │   │   ├── example.controller.test.ts
+    │   │   ├── example.mapper.test.ts
     │   │   ├── example.service.test.ts
+    │   │   ├── in-memory-example.repository.test.ts
     │   │   └── request.util.test.ts
     │   └── integration/
     │       ├── health.test.ts
@@ -127,14 +139,15 @@ Common/
 
 ## Layer Responsibilities
 
-| Layer                                     | Responsibility                                                                      | Rules                                                                       |
-| ----------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| **Routes** (`src/routes/`)                | Define HTTP paths, HTTP verbs, and validation middleware.                           | No business logic or data access.                                           |
-| **Controllers** (`src/controllers/`)      | Extract validated request data, call services, return standardized HTTP responses.  | No direct repository access or business logic.                              |
-| **Services** (`src/services/`)            | Implement business rules and orchestrate workflows.                                 | Depend on repository interfaces only; no `req`/`res` objects or DB queries. |
-| **Repositories** (`src/repositories/`)    | Encapsulate data-access details behind interfaces.                                  | Swappable implementations without modifying services or controllers.        |
-| **Models** (`src/models/`)                | Define plain TypeScript application entities.                                       | Independent of ORM/database schemas.                                        |
-| **Composition Root** (`src/container.ts`) | Instantiate concrete repositories, services, and controllers and wire dependencies. | Supports test overrides cleanly without modifying production code.          |
+| Layer                                            | Responsibility                                                                               | Rules                                                                                      |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **Routes** (`src/routes/`)                       | Define HTTP paths, HTTP verbs, and validation middleware.                                    | No business logic or data access.                                                          |
+| **Controllers** (`src/controllers/`)             | Extract validated request data, call service interfaces, return standardized HTTP responses. | Depend on service interfaces (`I*Service`); no direct repository access or business logic. |
+| **DTOs & Mappers** (`src/dtos/`, `src/mappers/`) | Define API response shapes and map domain models to DTOs.                                    | Keep internal domain entities decoupled from serialized API contracts.                     |
+| **Services** (`src/services/`)                   | Implement business rules, map entities to DTOs, and orchestrate workflows.                   | Depend on repository interfaces only; no `req`/`res` objects or DB queries.                |
+| **Repositories** (`src/repositories/`)           | Encapsulate data-access details behind interfaces.                                           | Swappable implementations without modifying services or controllers.                       |
+| **Models** (`src/models/`)                       | Define plain TypeScript application entities.                                                | Independent of ORM/database schemas.                                                       |
+| **Composition Root** (`src/container.ts`)        | Instantiate concrete repositories, services, and controllers and wire dependencies.          | Supports test overrides cleanly without modifying production code.                         |
 
 ---
 

@@ -5,19 +5,21 @@ import { InMemoryExampleRepository } from './repositories/implementations/in-mem
 import type { IExampleRepository } from './repositories/interfaces/example.repository.interface.js';
 import { ExampleService } from './services/example.service.js';
 import { HealthService } from './services/health.service.js';
+import type { IExampleService } from './services/interfaces/example.service.interface.js';
+import type { IHealthService } from './services/interfaces/health.service.interface.js';
 
 export interface AppContainer {
-  healthService: HealthService;
+  healthService: IHealthService;
   healthController: HealthController;
   exampleRepository: IExampleRepository;
-  exampleService: ExampleService;
+  exampleService: IExampleService;
   exampleController: ExampleController;
 }
 
 export interface ContainerOverrides {
-  healthService?: HealthService;
+  healthService?: IHealthService;
   exampleRepository?: IExampleRepository;
-  exampleService?: ExampleService;
+  exampleService?: IExampleService;
 }
 
 export function createContainer(overrides: ContainerOverrides = {}): AppContainer {

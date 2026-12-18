@@ -5,11 +5,11 @@ import {
   HTTP_STATUS,
   RESPONSE_MESSAGES,
 } from '../constants/index.js';
-import type { HealthService } from '../services/health.service.js';
+import type { IHealthService } from '../services/interfaces/health.service.interface.js';
 import { sendSuccess } from '../utils/api-response.js';
 
 export class HealthController {
-  constructor(private readonly healthService: HealthService) {}
+  constructor(private readonly healthService: IHealthService) {}
 
   public readonly getHealth = (_req: Request, res: Response): void => {
     const healthStatus = this.healthService.getHealthStatus();

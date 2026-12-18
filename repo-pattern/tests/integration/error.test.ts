@@ -97,6 +97,9 @@ test.describe('Centralized Error Handling', () => {
         throw new Error('Sensitive internal database failure');
       },
       findById: async () => null,
+      create: async (item) => item,
+      update: async () => null,
+      delete: async () => false,
     };
 
     const container = createContainer({ exampleRepository: failingRepository });

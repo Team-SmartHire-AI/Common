@@ -1,5 +1,6 @@
 import type { Example } from '../../models/example.model.js';
 import type { IExampleRepository } from '../interfaces/example.repository.interface.js';
+import { BaseInMemoryRepository } from './base-in-memory.repository.js';
 
 const SEED_EXAMPLES: readonly Example[] = [
   {
@@ -23,26 +24,18 @@ const SEED_EXAMPLES: readonly Example[] = [
   },
 ];
 
-function cloneExample(example: Example): Example {
-  return {
-    ...example,
-    createdAt: new Date(example.createdAt.getTime()),
-  };
-}
-
-export class InMemoryExampleRepository implements IExampleRepository {
-  private readonly examples: Example[];
-
+export class InMemoryExampleRepository
+  extends BaseInMemoryRepository<Example, string>
+  implements IExampleRepository
+{
   constructor(initialData: readonly Example[] = SEED_EXAMPLES) {
-    this.examples = initialData.map(cloneExample);
+    super(initialData);
   }
 
-  public async findAll(): Promise<Example[]> {
-    return this.examples.map(cloneExample);
-  }
-
-  public async findById(id: string): Promise<Example | null> {
-    const found = this.examples.find((item) => item.id === id);
-    return found ? cloneExample(found) : null;
+  protected clone(example: Example): Example {
+    return {
+      ...example,
+      createdAt: new Date(example.createdAt.getTime()),
+    };
   }
 }

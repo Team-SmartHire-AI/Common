@@ -1,6 +1,4 @@
 import type { Example } from '../../models/example.model.js';
+import type { IBaseRepository } from './base.repository.interface.js';
 
-export interface IExampleRepository {
-  findAll(): Promise<Example[]>;
-  findById(id: string): Promise<Example | null>;
-}
+export type IExampleRepository = IBaseRepository<Example, string>;

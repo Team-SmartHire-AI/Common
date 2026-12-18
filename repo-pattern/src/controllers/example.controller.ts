@@ -1,11 +1,11 @@
 import type { Request, Response } from 'express';
 import { HTTP_STATUS, RESPONSE_MESSAGES } from '../constants/index.js';
-import type { ExampleService } from '../services/example.service.js';
+import type { IExampleService } from '../services/interfaces/example.service.interface.js';
 import { sendSuccess } from '../utils/api-response.js';
 import type { ExampleIdParams } from '../validators/example.validator.js';
 
 export class ExampleController {
-  constructor(private readonly exampleService: ExampleService) {}
+  constructor(private readonly exampleService: IExampleService) {}
 
   public readonly getAllExamples = async (_req: Request, res: Response): Promise<void> => {
     const examples = await this.exampleService.getAllExamples();

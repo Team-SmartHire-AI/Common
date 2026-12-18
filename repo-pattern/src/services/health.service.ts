@@ -1,4 +1,5 @@
 import { HEALTH_STATUS_VALUES } from '../constants/index.js';
+import type { IHealthService } from './interfaces/health.service.interface.js';
 
 export interface HealthStatus {
   service: string;
@@ -7,7 +8,7 @@ export interface HealthStatus {
   uptime: number;
 }
 
-export class HealthService {
+export class HealthService implements IHealthService {
   constructor(private readonly serviceName: string) {}
 
   public getHealthStatus(): HealthStatus {
