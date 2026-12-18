@@ -19,6 +19,7 @@ export function createContainer(
 
   const createTaskUseCase = new CreateTaskUseCase(
     repository,
+    inputMapper,
     outputMapper,
     randomUUID
   );
@@ -30,8 +31,7 @@ export function createContainer(
 
   const taskController = new TaskController(
     createTaskUseCase,
-    getTaskUseCase,
-    inputMapper
+    getTaskUseCase
   );
 
   return {

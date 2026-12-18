@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 
 import { FakeTaskRepository } from "../fakes/fake-task.repository";
 import { CreateTaskUseCase } from "../../src/application/use-cases/create-task.use-case";
-import { TaskOutputMapper } from "../../src/application/mappers/task.mapper";
+import { TaskInputMapper, TaskOutputMapper } from "../../src/application/mappers/task.mapper";
 
 describe("CreateTaskUseCase", () => {
   let repository: FakeTaskRepository;
@@ -13,6 +13,7 @@ describe("CreateTaskUseCase", () => {
 
     useCase = new CreateTaskUseCase(
       repository,
+      new TaskInputMapper(),
       new TaskOutputMapper(),
       () => "test-task-001"
     );
@@ -31,6 +32,20 @@ describe("CreateTaskUseCase", () => {
     expect(result.status).toBe("PENDING");
 
     expect(repository.tasks).toHaveLength(1);
+  });
+
+  it("creates the task from the mapped input", async () => {
+    const mapped = { title: "Mapped title", description: "Mapped description" };
+    const useCaseWithMapper = new CreateTaskUseCase(
+      repository,
+      { map: () => mapped },
+      new TaskOutputMapper(),
+      () => "test-task-001"
+    );
+
+    await useCaseWithMapper.execute({ title: "Original", description: "" });
+
+    expect(repository.tasks[0]).toMatchObject(mapped);
   });
 
   it("rejects an invalid title", async () => {

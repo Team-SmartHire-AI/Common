@@ -9,20 +9,21 @@ export class CreateTaskUseCase
 
   constructor(
     private readonly repository: ITaskRepository,
-    private readonly mapper: IMapper<Task, TaskOutput>,
+    private readonly inputMapper: IMapper<CreateTaskInput, CreateTaskInput>,
+    private readonly outputMapper: IMapper<Task, TaskOutput>,
     private readonly generateId: () => string
   ) {}
 
-  async execute( input: CreateTaskInput ): Promise<TaskOutput> {
-
+  async execute(input: CreateTaskInput): Promise<TaskOutput> {
+    const { title, description } = this.inputMapper.map(input);
     const task = Task.create(
       this.generateId(),
-      input.title,
-      input.description
+      title,
+      description
     );
 
     const savedTask = await this.repository.create(task);
 
-    return this.mapper.map(savedTask);
+    return this.outputMapper.map(savedTask);
   }
 }

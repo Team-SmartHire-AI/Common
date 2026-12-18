@@ -161,8 +161,9 @@ The demonstration feature uses `ITaskRepository` to separate the Task use cases 
 flowchart TD
     Client[HTTP Client] --> Route[Task Route]
     Route --> Controller[Task Controller]
-    Controller --> Input[Validate and Map Input DTO]
-    Input --> UseCase[CreateTaskUseCase]
+    Controller -->|Validated request body| UseCase[CreateTaskUseCase]
+    UseCase --> Input[Task Input Mapper]
+    Input --> UseCase
     UseCase --> Entity[Task Entity and Domain Validation]
     Entity --> UseCase
     UseCase --> Repo[Injected Repository Implementation]
@@ -170,7 +171,8 @@ flowchart TD
     Store --> Repo
     Repo --> UseCase
     UseCase --> Output[Task Output Mapper]
-    Output --> Controller
+    Output --> UseCase
+    UseCase -->|TaskOutput| Controller
     Controller --> Response[Standard HTTP Response]
 ```
 
@@ -221,20 +223,16 @@ The template uses **manual constructor-based dependency injection** rather than 
 
 `src/composition/container.ts` is responsible for creating and connecting the repository, mappers, use cases, and controllers. `createApp(repository?)` supports supplying a repository override.
 
-The following simplified example illustrates the dependency boundary:
+The composition root injects both mappers into the create task use case.
 
 ```typescript
-class CreateTaskUseCase {
-  constructor(private readonly repository: ITaskRepository) {}
-
-  // The actual implementation also receives its mapper and ID generator.
-}
-```
-
-```typescript
-// Composition root: conceptual wiring
 const repository = new InMemoryTaskRepository();
-// Inject repository, mapper and ID generator into CreateTaskUseCase.
+const createTaskUseCase = new CreateTaskUseCase(
+  repository,
+  new TaskInputMapper(),
+  new TaskOutputMapper(),
+  randomUUID
+);
 ```
 
 This approach makes it possible to replace the repository with a database-backed implementation or a fake repository without changing the use case when the contract and business requirements remain unchanged.
@@ -251,7 +249,7 @@ Data Transfer Objects define the data entering and leaving an application use ca
 | `GetTaskInput` | Contains the task identifier. |
 | `TaskOutput` | Exposes the task ID, title, description, status, and creation timestamp. |
 
-Input mapping can normalize validated request data. Output mapping explicitly selects the fields returned to the client and converts values such as `Date` into transport-friendly strings. Avoid returning database documents directly to clients.
+The controller validates requests with Zod and passes the parsed data directly to the use case. `CreateTaskUseCase` calls `TaskInputMapper` to trim the title and description before calling `Task.create`. Both task use cases call `TaskOutputMapper` to select the response fields and convert `createdAt` to an ISO string.
 
 ---
 
