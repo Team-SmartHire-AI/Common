@@ -10,6 +10,13 @@ import { GetTaskUseCase } from "../application/use-cases/get-task.use-case";
 
 import { TaskController } from "../presentation/controllers/task.controller";
 
+/**
+ * Wires the task controller to the create and lookup use cases.
+ *
+ * @param repository - Store shared by both use cases. Each call gets a fresh
+ * in-memory store unless the caller supplies one.
+ * @returns The task controller ready for route registration.
+ */
 export function createContainer(
   repository: ITaskRepository =
     new InMemoryTaskRepository()

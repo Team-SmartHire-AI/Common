@@ -9,11 +9,24 @@ import { GetTaskInput, TaskOutput } from "../dtos/task.dto";
 export class GetTaskUseCase
   implements IUseCase<GetTaskInput, TaskOutput> {
 
+  /**
+   * Configures task lookup.
+   *
+   * @param repository - Looks up tasks by identifier.
+   * @param mapper - Converts a matching task to a DTO.
+   */
   constructor(
     private readonly repository: ITaskRepository,
     private readonly mapper: IMapper<Task, TaskOutput>
   ) {}
 
+  /**
+   * Retrieves a task by its identifier.
+   *
+   * @param input - Identifies the requested task.
+   * @returns A promise that resolves to the matching task DTO.
+   * @throws {NotFoundError} If the repository has no task with that ID.
+   */
   async execute( input: GetTaskInput ): Promise<TaskOutput> {
 
     const task = await this.repository.findById(

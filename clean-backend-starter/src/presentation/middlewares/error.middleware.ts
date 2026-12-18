@@ -12,6 +12,15 @@ const statusCodes: Partial<Record<string, number>> = {
   [ERROR_CODE.FORBIDDEN]: HTTP_STATUS.FORBIDDEN
 };
 
+/**
+ * Translates validation and known application errors into API responses.
+ * Unexpected errors receive a generic HTTP 500 response to keep internal details private.
+ *
+ * @param error - Failure passed to Express by a route or middleware.
+ * @param req - Request that triggered the error.
+ * @param res - Sends the error status and JSON body.
+ * @param next - Delegates the error when the response headers have already been sent.
+ */
 export const errorHandler: ErrorRequestHandler = (error,req,res,next) => {
   if (res.headersSent) {
     next(error);

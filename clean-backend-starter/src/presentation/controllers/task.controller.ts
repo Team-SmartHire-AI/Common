@@ -8,6 +8,12 @@ import { ApiResponse } from "../../shared/responses/api-response";
 import { createTaskSchema, getTaskSchema } from "../validators/task.schema";
 
 export class TaskController {
+  /**
+   * Connects the HTTP handlers to the task use cases.
+   *
+   * @param createTaskUseCase - Creates a task from validated input.
+   * @param getTaskUseCase - Looks up a task by its ID.
+   */
   constructor(
     private readonly createTaskUseCase:
       IUseCase<CreateTaskInput, TaskOutput>,
@@ -16,6 +22,14 @@ export class TaskController {
       IUseCase<GetTaskInput, TaskOutput>
   ) {}
 
+  /**
+   * Validates the request body and delegates task creation to the application layer.
+   *
+   * @param req - Request containing the title and optional description.
+   * @param res - Sends the created task with HTTP 201.
+   * @param next - Forwards validation and creation errors to the error middleware.
+   * @returns A promise that resolves after sending the response or forwarding an error.
+   */
   create = async ( req: Request, res: Response, next: NextFunction ) => {
     try {
       const input = createTaskSchema.parse(req.body);
@@ -29,6 +43,14 @@ export class TaskController {
     }
   };
 
+  /**
+   * Validates the task ID and retrieves the matching task.
+   *
+   * @param req - Request with a UUID in the `id` route parameter.
+   * @param res - Sends the matching task with HTTP 200.
+   * @param next - Forwards validation and lookup errors to the error middleware.
+   * @returns A promise that resolves after sending the response or forwarding an error.
+   */
   getById = async ( req: Request, res: Response, next: NextFunction ) => {
     try {
       const input = getTaskSchema.parse(req.params);

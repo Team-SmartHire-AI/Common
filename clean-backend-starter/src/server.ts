@@ -11,6 +11,10 @@ const server = app.listen(env.PORT, () => {
   );
 });
 
+/**
+ * Stops accepting connections on SIGTERM or SIGINT and exits once
+ * the HTTP server finishes closing.
+ */
 function shutdown() {
   logger.info("Server shutting down");
 
