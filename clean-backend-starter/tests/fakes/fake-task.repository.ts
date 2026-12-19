@@ -1,9 +1,7 @@
 import { Task } from "../../src/domain/entities/task.entity";
 import { ITaskRepository } from "../../src/domain/repositories/task.repository";
 
-export class FakeTaskRepository
-  implements ITaskRepository {
-
+export class FakeTaskRepository implements ITaskRepository {
   public tasks: Task[] = [];
 
   /**
@@ -24,9 +22,7 @@ export class FakeTaskRepository
    * @returns The first matching task or `null` when none matches.
    */
   async findById(id: string): Promise<Task | null> {
-    return this.tasks.find(
-      task => task.id === id
-    ) ?? null;
+    return this.tasks.find((task) => task.id === id) ?? null;
   }
 
   /**
@@ -35,6 +31,6 @@ export class FakeTaskRepository
    * @returns The backing array, so mutations also affect later lookups.
    */
   async find(): Promise<Task[] | null> {
-      return this.tasks
+    return this.tasks;
   }
 }

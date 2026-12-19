@@ -14,19 +14,16 @@ import { ERROR_STATUS_MAP } from "../mappings/error-status.mapping";
  * @param res - Sends the error status and JSON body.
  * @param next - Delegates the error when the response headers have already been sent.
  */
-export const errorHandler: ErrorRequestHandler = (error,req,res,next) => {
+export const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
   if (res.headersSent) {
     next(error);
     return;
   }
 
   if (error instanceof ZodError) {
-    res.status(HTTP_STATUS.BAD_REQUEST).json(
-      ApiResponse.error(
-        COMMON_MESSAGES.INVALID_REQUEST_DATA,
-        ERROR_CODE.VALIDATION_ERROR
-      )
-    );
+    res
+      .status(HTTP_STATUS.BAD_REQUEST)
+      .json(ApiResponse.error(COMMON_MESSAGES.INVALID_REQUEST_DATA, ERROR_CODE.VALIDATION_ERROR));
     return;
   }
 
@@ -34,20 +31,12 @@ export const errorHandler: ErrorRequestHandler = (error,req,res,next) => {
     const status = ERROR_STATUS_MAP[error.code];
 
     if (status) {
-      res.status(status).json(
-        ApiResponse.error(
-          error.message,
-          error.code
-        )
-      );
+      res.status(status).json(ApiResponse.error(error.message, error.code));
       return;
     }
   }
 
-  res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json(
-    ApiResponse.error(
-      COMMON_MESSAGES.INTERNAL_SERVER_ERROR,
-      ERROR_CODE.INTERNAL_ERROR
-    )
-  );
+  res
+    .status(HTTP_STATUS.INTERNAL_SERVER_ERROR)
+    .json(ApiResponse.error(COMMON_MESSAGES.INTERNAL_SERVER_ERROR, ERROR_CODE.INTERNAL_ERROR));
 };

@@ -6,9 +6,7 @@ import { IUseCase } from "../interfaces/use-case.interface";
 import { IMapper } from "../interfaces/mapper.interface";
 import { GetTaskInput, TaskOutput } from "../dtos/task.dto";
 
-export class GetTaskUseCase
-  implements IUseCase<GetTaskInput, TaskOutput> {
-
+export class GetTaskUseCase implements IUseCase<GetTaskInput, TaskOutput> {
   /**
    * Configures task lookup.
    *
@@ -27,11 +25,8 @@ export class GetTaskUseCase
    * @returns A promise that resolves to the matching task DTO.
    * @throws {NotFoundError} If the repository has no task with that ID.
    */
-  async execute( input: GetTaskInput ): Promise<TaskOutput> {
-
-    const task = await this.repository.findById(
-      input.id
-    );
+  async execute(input: GetTaskInput): Promise<TaskOutput> {
+    const task = await this.repository.findById(input.id);
 
     if (!task) {
       throw new NotFoundError(TASK_MESSAGES.NOT_FOUND);

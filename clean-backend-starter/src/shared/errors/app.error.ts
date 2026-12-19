@@ -7,7 +7,10 @@ export class AppError extends Error {
    * @param code - Application error code used to look up the HTTP status.
    * @param message - Client-facing explanation for a recognized error code.
    */
-  constructor(public readonly code: string, message: string) {
+  constructor(
+    public readonly code: string,
+    message: string
+  ) {
     super(message);
     this.name = "AppError";
   }

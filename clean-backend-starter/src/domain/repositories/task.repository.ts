@@ -1,5 +1,4 @@
 import { Task } from "../entities/task.entity";
 import { IBaseRepository } from "./base.repository";
 
-export interface ITaskRepository
-  extends IBaseRepository<Task> {}
+export interface ITaskRepository extends IBaseRepository<Task> {}

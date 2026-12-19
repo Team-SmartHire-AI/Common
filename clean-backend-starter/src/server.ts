@@ -5,10 +5,7 @@ import { logger } from "./infrastructure/logging/logger";
 const app = createApp();
 
 const server = app.listen(env.PORT, () => {
-  logger.info(
-    { port: env.PORT },
-    "Server started"
-  );
+  logger.info({ port: env.PORT }, "Server started");
 });
 
 /**
