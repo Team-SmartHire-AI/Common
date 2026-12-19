@@ -15,11 +15,9 @@ export class TaskController {
    * @param getTaskUseCase - Looks up a task by its ID.
    */
   constructor(
-    private readonly createTaskUseCase:
-      IUseCase<CreateTaskInput, TaskOutput>,
+    private readonly createTaskUseCase: IUseCase<CreateTaskInput, TaskOutput>,
 
-    private readonly getTaskUseCase:
-      IUseCase<GetTaskInput, TaskOutput>
+    private readonly getTaskUseCase: IUseCase<GetTaskInput, TaskOutput>
   ) {}
 
   /**
@@ -30,14 +28,12 @@ export class TaskController {
    * @param next - Forwards validation and creation errors to the error middleware.
    * @returns A promise that resolves after sending the response or forwarding an error.
    */
-  create = async ( req: Request, res: Response, next: NextFunction ) => {
+  create = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const input = createTaskSchema.parse(req.body);
       const result = await this.createTaskUseCase.execute(input);
 
-      res.status(HTTP_STATUS.CREATED).json(
-        ApiResponse.success(TASK_MESSAGES.CREATED, result)
-      );
+      res.status(HTTP_STATUS.CREATED).json(ApiResponse.success(TASK_MESSAGES.CREATED, result));
     } catch (error) {
       next(error);
     }
@@ -51,14 +47,12 @@ export class TaskController {
    * @param next - Forwards validation and lookup errors to the error middleware.
    * @returns A promise that resolves after sending the response or forwarding an error.
    */
-  getById = async ( req: Request, res: Response, next: NextFunction ) => {
+  getById = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const input = getTaskSchema.parse(req.params);
       const result = await this.getTaskUseCase.execute(input);
 
-      res.status(HTTP_STATUS.OK).json(
-        ApiResponse.success(TASK_MESSAGES.FOUND, result)
-      );
+      res.status(HTTP_STATUS.OK).json(ApiResponse.success(TASK_MESSAGES.FOUND, result));
     } catch (error) {
       next(error);
     }

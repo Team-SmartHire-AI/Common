@@ -4,7 +4,7 @@ export interface IReadRepository<TEntity, TId = string> {
    *
    * @returns A promise that resolves to the entity list or null.
    */
-  find(): Promise<TEntity[] | null>;  
+  find(): Promise<TEntity[] | null>;
   /**
    * Looks up a single entity.
    *

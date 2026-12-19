@@ -50,9 +50,7 @@ export const requestLogger = pinoHttp({
   customSuccessObject: (req, res, log) => ({
     ...log,
     requestId: req.id,
-    outcome: res.statusCode < HTTP_STATUS.BAD_REQUEST
-      ? "SUCCESS"
-      : "FAILURE"
+    outcome: res.statusCode < HTTP_STATUS.BAD_REQUEST ? "SUCCESS" : "FAILURE"
   }),
 
   /**

@@ -1,9 +1,7 @@
 import { Task } from "../../domain/entities/task.entity";
 import { ITaskRepository } from "../../domain/repositories/task.repository";
 
-export class InMemoryTaskRepository
-  implements ITaskRepository {
-
+export class InMemoryTaskRepository implements ITaskRepository {
   private readonly tasks = new Map<string, Task>();
 
   /**
@@ -33,6 +31,6 @@ export class InMemoryTaskRepository
    * @returns A new array of tasks, empty when the store has no entries.
    */
   async find(): Promise<Task[] | null> {
-      return [...this.tasks.values()]
+    return [...this.tasks.values()];
   }
 }

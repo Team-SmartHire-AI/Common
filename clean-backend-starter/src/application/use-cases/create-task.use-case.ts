@@ -4,9 +4,7 @@ import { IUseCase } from "../interfaces/use-case.interface";
 import { IMapper } from "../interfaces/mapper.interface";
 import { CreateTaskInput, TaskOutput } from "../dtos/task.dto";
 
-export class CreateTaskUseCase
-  implements IUseCase<CreateTaskInput, TaskOutput> {
-
+export class CreateTaskUseCase implements IUseCase<CreateTaskInput, TaskOutput> {
   /**
    * Configures task creation.
    *
@@ -31,11 +29,7 @@ export class CreateTaskUseCase
    */
   async execute(input: CreateTaskInput): Promise<TaskOutput> {
     const { title, description } = this.inputMapper.map(input);
-    const task = Task.create(
-      this.generateId(),
-      title,
-      description
-    );
+    const task = Task.create(this.generateId(), title, description);
 
     const savedTask = await this.repository.create(task);
 

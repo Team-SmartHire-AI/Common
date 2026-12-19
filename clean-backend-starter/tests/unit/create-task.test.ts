@@ -54,9 +54,7 @@ describe("CreateTaskUseCase", () => {
         title: "A",
         description: ""
       })
-    ).rejects.toThrow(
-      "Task title must have at least 3 characters"
-    );
+    ).rejects.toThrow("Task title must have at least 3 characters");
 
     expect(repository.tasks).toHaveLength(0);
   });

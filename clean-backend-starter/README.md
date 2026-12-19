@@ -332,6 +332,8 @@ The health request should return HTTP `200 OK`. The unit test command runs separ
 | --- | --- |
 | `npm ci` | Install dependencies using `package-lock.json`. |
 | `npm run dev` | Start the development server using `tsx watch`. |
+| `npm run format:check` | Check source, tests, and project configuration with Prettier. |
+| `npm run lint` | Check for code issues with ESLint. |
 | `npm test` | Run the Vitest unit tests once. |
 | `npx vitest` | Run Vitest in watch mode during development. |
 | `npx tsc --noEmit` | Check TypeScript types without emitting compiled files. |
