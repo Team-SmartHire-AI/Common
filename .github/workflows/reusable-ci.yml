@@ -18,6 +18,11 @@ on:
         required: false
         default: false
 
+      docker-image-name:
+        type: string
+        required: false
+        default: ''
+
 permissions:
   contents: read
 
@@ -65,4 +70,12 @@ jobs:
       - name: Build Docker image
         if: ${{ inputs.docker-build }}
         working-directory: ${{ inputs.working-directory }}
-        run: docker build -t smarthire-ci .
+        env:
+          IMAGE_NAME: ${{ inputs.docker-image-name }}
+        run: |
+          if [ -z "$IMAGE_NAME" ]; then
+            echo "::error::docker-image-name is required"
+            exit 1
+          fi
+
+          docker build -t "$IMAGE_NAME" .
