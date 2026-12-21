@@ -1,7 +1,7 @@
 import { ValidationError } from "../../shared/errors/app.error";
 import { TASK_RULES, TASK_STATUS, TASK_VALIDATION_MESSAGES } from "../constants/task.constants";
 
-export type TaskStatus = typeof TASK_STATUS[keyof typeof TASK_STATUS];
+export type TaskStatus = (typeof TASK_STATUS)[keyof typeof TASK_STATUS];
 
 export class Task {
   /**
@@ -35,12 +35,6 @@ export class Task {
       throw new ValidationError(TASK_VALIDATION_MESSAGES.TITLE_TOO_SHORT);
     }
 
-    return new Task(
-      id,
-      title.trim(),
-      description.trim(),
-      TASK_STATUS.PENDING,
-      new Date()
-    );
+    return new Task(id, title.trim(), description.trim(), TASK_STATUS.PENDING, new Date());
   }
 }

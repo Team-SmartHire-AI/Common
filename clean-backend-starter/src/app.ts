@@ -16,22 +16,20 @@ import { env } from "./infrastructure/config/env";
  * @param repository - Optional task store to use in place of the in-memory default.
  * @returns An Express app ready for testing or binding to a port.
  */
-export function createApp(
-  repository?: ITaskRepository
-) {
+export function createApp(repository?: ITaskRepository) {
   const app = express();
 
-  const { taskController } = createContainer(
-    repository
-  );
+  const { taskController } = createContainer(repository);
 
   app.disable("x-powered-by");
 
   app.use(requestLogger);
 
-  app.use(express.json({
-    limit: "100kb"
-  }));
+  app.use(
+    express.json({
+      limit: "100kb"
+    })
+  );
 
   /**
    * Reports service identity and process uptime for liveness checks.
@@ -47,22 +45,16 @@ export function createApp(
     );
   });
 
-  app.use(
-    "/api/v1/tasks",
-    createTaskRoutes(taskController)
-  );
+  app.use("/api/v1/tasks", createTaskRoutes(taskController));
 
   /**
    * Returns ROUTE_NOT_FOUND for unmatched requests so clients can
    * distinguish an unknown route from a missing task.
    */
   app.use((req, res) => {
-    res.status(HTTP_STATUS.NOT_FOUND).json(
-      ApiResponse.error(
-        COMMON_MESSAGES.ROUTE_NOT_FOUND,
-        ERROR_CODE.ROUTE_NOT_FOUND
-      )
-    );
+    res
+      .status(HTTP_STATUS.NOT_FOUND)
+      .json(ApiResponse.error(COMMON_MESSAGES.ROUTE_NOT_FOUND, ERROR_CODE.ROUTE_NOT_FOUND));
   });
 
   app.use(errorHandler);

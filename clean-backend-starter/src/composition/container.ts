@@ -17,10 +17,7 @@ import { TaskController } from "../presentation/controllers/task.controller";
  * in-memory store unless the caller supplies one.
  * @returns The task controller ready for route registration.
  */
-export function createContainer(
-  repository: ITaskRepository =
-    new InMemoryTaskRepository()
-) {
+export function createContainer(repository: ITaskRepository = new InMemoryTaskRepository()) {
   const inputMapper = new TaskInputMapper();
   const outputMapper = new TaskOutputMapper();
 
@@ -31,15 +28,9 @@ export function createContainer(
     randomUUID
   );
 
-  const getTaskUseCase = new GetTaskUseCase(
-    repository,
-    outputMapper
-  );
+  const getTaskUseCase = new GetTaskUseCase(repository, outputMapper);
 
-  const taskController = new TaskController(
-    createTaskUseCase,
-    getTaskUseCase
-  );
+  const taskController = new TaskController(createTaskUseCase, getTaskUseCase);
 
   return {
     taskController

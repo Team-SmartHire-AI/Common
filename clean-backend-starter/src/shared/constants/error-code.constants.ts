@@ -8,4 +8,4 @@ export const ERROR_CODE = {
   ROUTE_NOT_FOUND: "ROUTE_NOT_FOUND"
 } as const;
 
-export type ErrorCode = typeof ERROR_CODE[keyof typeof ERROR_CODE];
+export type ErrorCode = (typeof ERROR_CODE)[keyof typeof ERROR_CODE];

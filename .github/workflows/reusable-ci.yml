@@ -1,0 +1,81 @@
+name: Reusable Backend CI
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        type: string
+        required: false
+        default: '.'
+
+      node-version:
+        type: string
+        required: false
+        default: '22'
+
+      docker-build:
+        type: boolean
+        required: false
+        default: false
+
+      docker-image-name:
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Validate, Test, and Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+          cache-dependency-path: ${{ inputs.working-directory }}/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ${{ inputs.working-directory }}
+        run: npm ci
+
+      - name: Verify code formatting
+        working-directory: ${{ inputs.working-directory }}
+        run: npm run format:check
+
+      - name: Run ESLint
+        working-directory: ${{ inputs.working-directory }}
+        run: npm run lint
+
+      - name: TypeScript type checking
+        working-directory: ${{ inputs.working-directory }}
+        run: npm run typecheck
+
+      - name: Run automated tests
+        working-directory: ${{ inputs.working-directory }}
+        run: npm test
+
+      - name: Build application
+        working-directory: ${{ inputs.working-directory }}
+        run: npm run build
+
+      - name: Build Docker image
+        if: ${{ inputs.docker-build }}
+        working-directory: ${{ inputs.working-directory }}
+        env:
+          IMAGE_NAME: ${{ inputs.docker-image-name }}
+        run: |
+          if [ -z "$IMAGE_NAME" ]; then
+            echo "::error::docker-image-name is required"
+            exit 1
+          fi
+
+          docker build -t "$IMAGE_NAME" .

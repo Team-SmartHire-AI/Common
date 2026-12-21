@@ -2,9 +2,7 @@ import { Task } from "../../domain/entities/task.entity";
 import { IMapper } from "../interfaces/mapper.interface";
 import { CreateTaskInput, TaskOutput } from "../dtos/task.dto";
 
-export class TaskInputMapper
-  implements IMapper<CreateTaskInput, CreateTaskInput> {
-
+export class TaskInputMapper implements IMapper<CreateTaskInput, CreateTaskInput> {
   /**
    * Normalizes the task text before domain validation.
    *
@@ -19,9 +17,7 @@ export class TaskInputMapper
   }
 }
 
-export class TaskOutputMapper
-  implements IMapper<Task, TaskOutput> {
-
+export class TaskOutputMapper implements IMapper<Task, TaskOutput> {
   /**
    * Selects the task fields exposed to callers.
    *
